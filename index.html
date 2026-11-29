@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123b2b">
+  <meta name="description" content="A simple offline group savings tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>GroupSave</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">OFFLINE SAVINGS BOOK</div>
+      <h1>GroupSave</h1>
+    </div>
+    <span id="offlineBadge" class="status">● Offline-ready</span>
+  </header>
+
+  <main>
+    <section id="homeView">
+      <div class="summary-card">
+        <div class="eyebrow light">TOTAL SAVED ACROSS ACTIVE CYCLES</div>
+        <div class="total" id="grandTotal">UGX 0</div>
+        <div class="subtle-light" id="groupCount">0 savings groups</div>
+      </div>
+
+      <div class="section-head">
+        <h2>Your groups</h2>
+        <button class="primary" id="newGroupBtn">＋ New group</button>
+      </div>
+
+      <div id="groupsList" class="groups-list"></div>
+
+      <div class="tools-row">
+        <button class="secondary" id="backupBtn">Export backup</button>
+        <button class="secondary" id="restoreBtn">Import backup</button>
+        <input type="file" id="restoreFile" accept="application/json" hidden>
+      </div>
+
+      <p class="footnote">
+        Your records stay on this device. Export a backup regularly so you can
+        recover them if your phone is lost or reset.
+      </p>
+    </section>
+
+    <section id="groupView" hidden>
+      <button class="back" id="backBtn">← All groups</button>
+
+      <div class="group-heading">
+        <div>
+          <div class="eyebrow" id="groupFrequency"></div>
+          <h2 id="groupTitle"></h2>
+          <p id="groupMeta" class="muted"></p>
+        </div>
+        <button class="icon-btn" id="editGroupBtn" aria-label="Edit group">✎</button>
+      </div>
+
+      <div class="cycle-toolbar">
+        <div class="cycle-information">
+          <span class="cycle-caption">CURRENT SAVINGS CYCLE</span>
+          <strong id="cycleLabel">Cycle not started</strong>
+          <span class="muted" id="cycleStatus"></span>
+          <span class="muted" id="cycleHistoryCount">0 completed cycles</span>
+        </div>
+
+        <div class="cycle-actions">
+          <button class="secondary small" id="cycleHistoryBtn">Cycle history</button>
+          <button class="primary small" id="completeCycleBtn">Complete cycle</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <span>Total collected this cycle</span>
+          <strong id="groupTotal">UGX 0</strong>
+        </div>
+        <div class="stat">
+          <span>Members</span>
+          <strong id="memberCount">0</strong>
+        </div>
+        <div class="stat">
+          <span>Paid this day</span>
+          <strong id="paidCount">0 / 0</strong>
+        </div>
+        <div class="stat">
+          <span>Expected this day</span>
+          <strong id="expectedTotal">UGX 0</strong>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>Contributions</h3>
+        <button class="primary small" id="addMemberBtn">＋ Add member</button>
+      </div>
+
+      <div class="period-bar">
+        <button class="secondary small" id="prevPeriod">‹</button>
+        <strong id="periodLabel"></strong>
+        <button class="secondary small" id="nextPeriod">›</button>
+      </div>
+
+      <div id="contributionList" class="member-list"></div>
+
+      <div class="section-head history-head">
+        <h3>Member totals</h3>
+      </div>
+      <div id="memberTotals" class="member-list"></div>
+
+      <div class="tools-row">
+        <button class="secondary" id="groupExportBtn">Export this group</button>
+        <button class="danger-outline" id="deleteGroupBtn">Delete group</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="groupDialog">
+    <form method="dialog" id="groupForm">
+      <h2 id="groupDialogTitle">Create a group</h2>
+
+      <label>
+        Group name
+        <input id="groupName" required maxlength="50" placeholder="e.g. Family savings">
+      </label>
+
+      <label>
+        Contribution frequency
+        <select id="frequency">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="custom">Custom dates</option>
+        </select>
+      </label>
+
+      <label>
+        Expected contribution per member
+        <input id="defaultAmount" type="number" min="0" step="1" required placeholder="e.g. 5000">
+      </label>
+
+      <div class="form-divider"></div>
+
+      <h3 class="form-subheading">Savings cycle dates</h3>
+
+      <label>
+        Cycle start date
+        <input id="cycleStartDate" type="date" required>
+      </label>
+
+      <label>
+        Cycle end date
+        <input id="cycleEndDate" type="date" required>
+      </label>
+
+      <p class="footnote">
+        Choose the exact dates for this savings cycle. The end date must be after the start date.
+      </p>
+
+      <label>
+        Currency
+        <select id="currency">
+          <option value="UGX">UGX – Uganda shillings</option>
+          <option value="KES">KES – Kenya shillings</option>
+          <option value="TZS">TZS – Tanzania shillings</option>
+          <option value="USD">USD – US dollars</option>
+        </select>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button class="primary" value="save">Save group</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="memberDialog">
+    <form method="dialog" id="memberForm">
+      <h2>Add a member</h2>
+      <label>
+        Member name
+        <input id="memberName" required maxlength="60" placeholder="Full name">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button class="primary" value="save">Add member</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="paymentDialog">
+    <form method="dialog" id="paymentForm">
+      <h2 id="paymentTitle">Record payment</h2>
+      <p id="paymentPeriod" class="muted"></p>
+      <label>
+        Amount paid
+        <input id="paymentAmount" type="number" min="1" step="1" required>
+      </label>
+      <label>
+        Payment date
+        <input id="paymentDate" type="date" required>
+      </label>
+      <label>
+        Note (optional)
+        <input id="paymentNote" maxlength="120" placeholder="e.g. Paid in cash">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close>Cancel</button>
+        <button class="primary" value="save">Save payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog">
+    <form method="dialog">
+      <h2 id="historyTitle">Member history</h2>
+      <div id="historyContent"></div>
+      <div class="dialog-actions">
+        <button class="primary" value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cycleHistoryDialog">
+    <form method="dialog">
+      <h2>Completed cycle history</h2>
+      <div id="cycleHistoryContent"></div>
+      <div class="dialog-actions">
+        <button class="primary" value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="bottom-nav">
+    <span>▦</span>
+    <strong>Groups</strong>
+    <span class="nav-note">Private to this device</span>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
