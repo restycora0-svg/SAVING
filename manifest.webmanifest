@@ -1,0 +1,9 @@
+{
+  "name": "GroupSave – Offline Savings Tracker",
+  "short_name": "GroupSave",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#123b2b",
+  "description": "Track group savings contributions offline."
+}
